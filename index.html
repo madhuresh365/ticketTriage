@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TriageDesk – Support Ticket Triage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">TD</span>
+      <div>
+        <strong>TriageDesk</strong>
+        <small>Customer support ticket triage</small>
+      </div>
+    </div>
+    <span id="engineBadge" class="engine-badge">Checking engine…</span>
+  </header>
+
+  <main class="container">
+    <!-- Stats -->
+    <section class="stats">
+      <div class="stat"><span class="stat-label">Total tickets</span><span id="statTotal" class="stat-value">0</span></div>
+      <div class="stat stat-urgent"><span class="stat-label">Critical &amp; high priority</span><span id="statUrgent" class="stat-value">0</span></div>
+      <div class="stat stat-resolved"><span class="stat-label">Resolved</span><span id="statResolved" class="stat-value">0</span><span id="statProcessed" class="stat-sub">0 processed</span></div>
+      <div class="stat stat-frustrated"><span class="stat-label">Frustrated customers</span><span id="statFrustrated" class="stat-value">0</span></div>
+    </section>
+
+    <!-- Input + Result -->
+    <section class="grid-2">
+      <div class="panel">
+        <h2>New ticket</h2>
+        <label for="complaint" class="field-label">Customer complaint</label>
+        <textarea id="complaint" maxlength="2000" placeholder="Paste or type the customer's message here…"></textarea>
+        <div class="row-between">
+          <span id="charCount" class="muted">0 / 2000</span>
+          <button id="triageBtn" class="btn btn-primary">Triage ticket</button>
+        </div>
+
+        <div class="divider"><span>or process many at once</span></div>
+
+        <label id="dropzone" class="dropzone" for="csvInput">
+          <input type="file" id="csvInput" accept=".csv" hidden>
+          <strong>Upload a CSV file</strong>
+          <span class="muted">Drop it here or click to browse. Needs a <code>complaint</code> column.</span>
+        </label>
+        <div class="row-between bulk-row">
+          <label class="check"><input type="checkbox" id="bulkAi"> Use AI for bulk (slower)</label>
+          <button id="sampleBtn" class="btn btn-secondary">Load sample tickets</button>
+        </div>
+      </div>
+
+      <div class="panel" id="resultPanel">
+        <h2>Triage result</h2>
+        <div id="resultBody" class="empty">
+          <p>Triage a ticket to see its category, priority, sentiment, team and drafted reply here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="grid-2">
+      <div class="panel"><h2>Tickets by category</h2><div class="chart-box"><canvas id="categoryChart"></canvas></div></div>
+      <div class="panel"><h2>Tickets by priority</h2><div class="chart-box"><canvas id="priorityChart"></canvas></div></div>
+    </section>
+
+    <!-- History -->
+    <section class="panel">
+      <div class="row-between history-head">
+        <h2>Ticket history</h2>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Search complaints…">
+          <select id="categoryFilter">
+            <option value="">All categories</option>
+            <option>Billing</option><option>Bug Report</option><option>Account</option><option>Other</option>
+          </select>
+          <button id="clearBtn" class="btn btn-danger-ghost">Delete all</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Complaint</th><th>Category</th><th>Priority</th><th>Sentiment</th><th>Team</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="ticketTable"></tbody>
+        </table>
+        <p id="tableEmpty" class="empty-table">No tickets yet. Triage one above or load the sample tickets.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
